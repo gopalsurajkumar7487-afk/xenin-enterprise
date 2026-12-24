@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<!-- Firebase SDK (Compat) -->
+<!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
 
@@ -115,7 +115,7 @@
   </div>
 </div>
 
-<!-- NAME SCREEN (Guest) -->
+<!-- NAME SCREEN -->
 <div id="welcome-screen" class="hidden min-h-screen flex items-center justify-center p-5">
   <div class="glass w-full max-w-md p-8 rounded-3xl text-center space-y-6">
     <h2 id="greeting-text" class="text-xl font-bold">Good Morning</h2>
@@ -325,7 +325,6 @@
 </div>
 
 <script>
-// ====================== FIREBASE CONFIG ======================
 const firebaseConfig = {
   apiKey: "AIzaSyAKaCM9OsA4VXIIXHqg6e00--0rNTnBgxs",
   authDomain: "xenin-ai-a9973.firebaseapp.com",
@@ -339,12 +338,12 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 
-// ====================== STATE ======================
 let isPro = localStorage.getItem('xenin_pro') === 'true';
 let userName = localStorage.getItem('xenin_name') || '';
 let history = JSON.parse(localStorage.getItem('xenin_history') || '[]');
 let dailyScans = parseInt(localStorage.getItem('xenin_daily_scans') || '0');
 let lastScanDate = localStorage.getItem('xenin_scan_date') || '';
+let isAppEntered = false;
 
 function getGreeting() {
   const h = new Date().getHours();
@@ -353,7 +352,6 @@ function getGreeting() {
   return "Good Evening";
 }
 
-// ====================== AUTH ======================
 function loginWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
   auth.signInWithRedirect(provider);
@@ -379,6 +377,9 @@ function saveName() {
 }
 
 function enterApp() {
+  if (isAppEntered) return;
+  isAppEntered = true;
+
   checkDailyReset();
   document.getElementById('auth-screen').classList.add('hidden');
   document.getElementById('welcome-screen').classList.add('hidden');
@@ -394,12 +395,12 @@ function logout() {
   if (confirm("Logout?")) {
     auth.signOut().then(() => {
       localStorage.removeItem('xenin_name');
+      isAppEntered = false;
       location.reload();
     });
   }
 }
 
-// ====================== LIMITS & PRO ======================
 function checkDailyReset() {
   const today = new Date().toDateString();
   if (lastScanDate !== today) {
@@ -448,7 +449,6 @@ function consumeScan() {
   updateLimitUI();
 }
 
-// ====================== UI ======================
 function toggleSidebar() {
   document.getElementById('sidebar').classList.toggle('-translate-x-full');
   document.getElementById('sidebar-overlay').classList.toggle('hidden');
@@ -512,7 +512,6 @@ function submitPayment() {
   document.getElementById('utr-input').value = '';
 }
 
-// ====================== SCANNERS ======================
 function logScan(action, result) {
   const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
   history.unshift(`[${time}] ${action} → ${result}`);
@@ -639,25 +638,23 @@ function showEmergency() {
   logScan('Emergency', '1930');
 }
 
-// ====================== REDIRECT RESULT + AUTO LOGIN ======================
-auth.getRedirectResult()
-  .then((result) => {
-    if (result.user) {
-      userName = result.user.displayName || (result.user.email ? result.user.email.split('@')[0] : 'User');
-      localStorage.setItem('xenin_name', userName);
-      enterApp();
-    }
-  })
-  .catch((error) => {
-    console.error("Redirect error:", error);
-  });
-
+// ====================== AUTH HANDLING (FIXED) ======================
 auth.onAuthStateChanged((user) => {
   if (user) {
     userName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
     localStorage.setItem('xenin_name', userName);
     enterApp();
   }
+});
+
+auth.getRedirectResult().then((result) => {
+  if (result.user) {
+    userName = result.user.displayName || (result.user.email ? result.user.email.split('@')[0] : 'User');
+    localStorage.setItem('xenin_name', userName);
+    enterApp();
+  }
+}).catch((error) => {
+  console.log("Redirect error:", error.message);
 });
 </script>
 </body>
