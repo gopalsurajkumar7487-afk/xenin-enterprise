@@ -333,17 +333,7 @@ function getGreeting() {
 // ====================== AUTH ======================
 function loginWithGoogle() {
   const provider = new firebase.auth.GoogleAuthProvider();
-  auth.signInWithPopup(provider)
-    .then((result) => {
-      const user = result.user;
-      userName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
-      localStorage.setItem('xenin_name', userName);
-      enterApp();
-    })
-    .catch((error) => {
-      console.error(error);
-      alert("Google Login failed: " + error.message);
-    });
+  auth.signInWithRedirect(provider);   // <-- FIXED (Redirect method)
 }
 
 function continueAsGuest() {
@@ -617,7 +607,19 @@ function showEmergency() {
   logScan('Emergency', '1930');
 }
 
-// Auto login check
+// ====================== REDIRECT RESULT + AUTO LOGIN ======================
+auth.getRedirectResult()
+  .then((result) => {
+    if (result.user) {
+      userName = result.user.displayName || (result.user.email ? result.user.email.split('@')[0] : 'User');
+      localStorage.setItem('xenin_name', userName);
+      enterApp();
+    }
+  })
+  .catch((error) => {
+    console.error("Redirect error:", error);
+  });
+
 auth.onAuthStateChanged((user) => {
   if (user) {
     userName = user.displayName || (user.email ? user.email.split('@')[0] : 'User');
