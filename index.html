@@ -404,7 +404,7 @@ function updateProUI() {
 
 function updateLimitUI() {
   checkDailyReset();
-  document.getElementById('limit-count').textContent = isPro ? `\( {dailyScans} scans` : ` \){dailyScans} / 5`;
+  document.getElementById('limit-count').textContent = isPro ? `${dailyScans} scans` : `${dailyScans} / 5`;
   document.getElementById('limit-text').textContent = isPro ? `Scans today: ${dailyScans}` : `Scans today: ${dailyScans}/5`;
   document.getElementById('limit-fill').style.width = isPro ? '100%' : Math.min((dailyScans / 5) * 100, 100) + '%';
 }
@@ -623,6 +623,11 @@ auth.onAuthStateChanged((user) => {
     enterApp();
   }
 });
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js');
+  }
 </script>
 </body>
 </html>
