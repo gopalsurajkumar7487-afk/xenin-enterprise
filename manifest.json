@@ -1,16 +1,22 @@
 {
   "name": "Xenin AI",
   "short_name": "Xenin AI",
+  "description": "Enterprise Security & Banking Fraud Defense Terminal",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f1d",
-  "theme_color": "#0a0f1d",
+  "background_color": "#060a12",
+  "theme_color": "#060a12",
+  "orientation": "portrait",
   "icons": [
     {
-      "src": "/icon.png",
+      "src": "https://xenin-enterprise.vercel.app/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://xenin-enterprise.vercel.app/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
     }
   ]
 }
